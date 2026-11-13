@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: docker.io/library/postgres:18
+    container_name: sb_pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: sb_database
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - sb_data:/var/lib/postgresql:Z
+
+volumes:
+  sb_data:
