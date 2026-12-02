@@ -1,6 +1,8 @@
 package com.example.springboot;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -8,41 +10,43 @@ import java.util.List;
 public class SimpleStorageService {
     private final SimpleStorageRepository simpleStorageRepository;
 
-    public SimpleStorageService(SimpleStorageRepository s2Repository) {
-        this.simpleStorageRepository = s2Repository;
+    public SimpleStorageService(SimpleStorageRepository simpleStorageRepository) {
+        this.simpleStorageRepository = simpleStorageRepository;
     }
 
     public List<SimpleStorage> getAllItems() {
         return simpleStorageRepository.findAll();
     }
 
-    public void addAnItem(SimpleStorage item) {
-        simpleStorageRepository.save(item);
+    public SimpleStorage addAnItem(String itemName, Integer count) {
+        return simpleStorageRepository.save(new SimpleStorage(null, itemName, count));
     }
 
     public SimpleStorage getItemById(Integer id) {
-        return simpleStorageRepository.findById(id).orElseThrow(() -> new IllegalStateException(id + " not found"));
+        return simpleStorageRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Item " + id + " not found"));
     }
 
     public void deleteItemById(Integer id) {
+        getItemById(id);
         simpleStorageRepository.deleteById(id);
     }
 
-    public void editItemById(Integer id, SimpleStorage item) {
+    public SimpleStorage editItemById(Integer id, String itemName, Integer count) {
         SimpleStorage existing = getItemById(id);
-        existing.setItemName(item.getItemName());
-        existing.setCount(item.getCount());
-        simpleStorageRepository.save(existing);
+        existing.setItemName(itemName);
+        existing.setCount(count);
+        return simpleStorageRepository.save(existing);
     }
 
-    public void patchItemById(Integer id, SimpleStorage item) {
+    public SimpleStorage patchItemById(Integer id, String itemName, Integer count) {
         SimpleStorage existing = getItemById(id);
-        if (item.getItemName() != null) {
-            existing.setItemName(item.getItemName());
+        if (itemName != null) {
+            existing.setItemName(itemName);
         }
-        if (item.getCount() != null) {
-            existing.setCount(item.getCount());
+        if (count != null) {
+            existing.setCount(count);
         }
-        simpleStorageRepository.save(existing);
+        return simpleStorageRepository.save(existing);
     }
 }

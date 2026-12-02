@@ -37,8 +37,8 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/api/storage/**", "/api/auth/**").permitAll()
-                        .requestMatchers("/api/locked").authenticated()
+                        .requestMatchers("/", "/api/auth/**").permitAll()
+                        .requestMatchers("/api/storage/**", "/api/locked").authenticated()
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))

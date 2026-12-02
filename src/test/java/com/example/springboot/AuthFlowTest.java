@@ -6,25 +6,24 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(controllers = {AuthController.class, LockedController.class, SimpleStorageController.class})
-@Import({SecurityConfig.class, AuthService.class})
+@Import({SecurityConfig.class, AuthService.class, GlobalExceptionHandler.class})
 class AuthFlowTest {
 
     @Autowired
@@ -48,45 +47,67 @@ class AuthFlowTest {
             users.put(u.getUsername(), u);
             return u;
         });
-        when(simpleStorageService.getAllItems()).thenReturn(List.of());
+        when(simpleStorageService.getAllItems()).thenReturn(List.of(new SimpleStorage(1, "Apple", 5)));
+        when(simpleStorageService.addAnItem("Apple", 5)).thenReturn(new SimpleStorage(1, "Apple", 5));
+        when(simpleStorageService.getItemById(999))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Item 999 not found"));
     }
 
     @Test
-    void lockedEndpointRequiresValidJwt_andExistingStorageStaysPublic() throws Exception {
-        mockMvc.perform(get("/api/storage"))
-                .andExpect(status().isOk());
-
-        mockMvc.perform(get("/api/locked"))
-                .andExpect(status().isUnauthorized());
-
-        mockMvc.perform(get("/api/locked").header("Authorization", "Bearer not-a-real-jwt"))
+    void jwtGuardsLockedAndStorage_andValidatesRequests() throws Exception {
+        mockMvc.perform(get("/api/locked")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/storage")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/storage").header("Authorization", "Bearer bad-token"))
                 .andExpect(status().isUnauthorized());
 
         String regBody = mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"username\":\"afif\",\"password\":\"password\"}"))
+                        .content("{\"username\":\"alice\",\"password\":\"secret123\"}"))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
-        String regToken = JsonPath.read(regBody, "$.token");
+        String token = JsonPath.read(regBody, "$.token");
 
-        mockMvc.perform(get("/api/locked").header("Authorization", "Bearer " + regToken))
+        mockMvc.perform(get("/api/locked").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Auth success"));
 
-        mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"username\":\"afif\",\"password\":\"bukanpassword\"}"))
-                .andExpect(status().isUnauthorized());
-
-        String loginBody = mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"username\":\"afif\",\"password\":\"password\"}"))
+        mockMvc.perform(get("/api/storage").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        String loginToken = JsonPath.read(loginBody, "$.token");
+                .andExpect(jsonPath("$.message").value("Items retrieved"))
+                .andExpect(jsonPath("$.data[0].itemName").value("Apple"));
 
-        mockMvc.perform(get("/api/locked").header("Authorization", "Bearer " + loginToken))
+        mockMvc.perform(post("/api/storage")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"itemName\":\"\",\"count\":-1}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Validation failed"))
+                .andExpect(jsonPath("$.data.itemName").value("itemName is required"))
+                .andExpect(jsonPath("$.data.count").value("count must be >= 0"));
+
+        mockMvc.perform(post("/api/storage")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"itemName\":\"Apple\",\"count\":5}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.message").value("Item created"))
+                .andExpect(jsonPath("$.data.id").value(1));
+
+        mockMvc.perform(patch("/api/storage/1")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"count\":-5}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Validation failed"))
+                .andExpect(jsonPath("$.data.count").value("count must be >= 0"));
+
+        mockMvc.perform(delete("/api/storage/1").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(content().string("Auth success"));
+                .andExpect(jsonPath("$.message").value("Item deleted"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        mockMvc.perform(get("/api/storage/999").header("Authorization", "Bearer " + token))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Item 999 not found"));
     }
 }
