@@ -1,0 +1,109 @@
+info:
+  name: Edit An Item PATCH
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: "{{base_url}}/storage/1"
+  body:
+    type: json
+    data: |-
+      {
+        "count": 25
+      }
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzZWxmIiwic3ViIjoiYWZpZiIsImV4cCI6MTc5Nzk0MTQxOSwiaWF0IjoxNzk3OTM3ODE5LCJzY29wZSI6IlJPTEVfVVNFUiBGQUNUT1JfUEFTU1dPUkQifQ.6fA6spjYznsBE2UU-mxvHl-cH7UtS3lAB_xqpyLN9II
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: "200"
+    request:
+      url: "{{base_url}}/storage/1"
+      method: PATCH
+      body:
+        type: json
+        data: |-
+          {
+            "count": 25
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-xss-protection
+          value: "0"
+        - name: cache-control
+          value: no-cache, no-store, max-age=0, must-revalidate
+        - name: pragma
+          value: no-cache
+        - name: expires
+          value: "0"
+        - name: x-frame-options
+          value: DENY
+        - name: content-type
+          value: application/json
+        - name: transfer-encoding
+          value: chunked
+        - name: date
+          value: Tue, 22 Dec 2026 11:11:05 GMT
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Item patched",
+            "data": {
+              "id": 1,
+              "itemName": "updated",
+              "count": 25
+            }
+          }
+  - name: "400"
+    request:
+      url: "{{base_url}}/storage/1"
+      method: PATCH
+      body:
+        type: json
+        data: |-
+          {
+            "count": -5
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-xss-protection
+          value: "0"
+        - name: cache-control
+          value: no-cache, no-store, max-age=0, must-revalidate
+        - name: pragma
+          value: no-cache
+        - name: expires
+          value: "0"
+        - name: x-frame-options
+          value: DENY
+        - name: content-type
+          value: application/json
+        - name: transfer-encoding
+          value: chunked
+        - name: date
+          value: Tue, 22 Dec 2026 11:11:05 GMT
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Validation failed",
+            "data": {
+              "count": "count must be >= 0"
+            }
+          }

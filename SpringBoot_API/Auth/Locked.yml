@@ -1,0 +1,46 @@
+info:
+  name: Locked
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{base_url}}/locked"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: "401"
+    request:
+      url: "{{base_url}}/locked"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: www-authenticate
+          value: Bearer resource_metadata="http://localhost:8080/.well-known/oauth-protected-resource"
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-xss-protection
+          value: "0"
+        - name: cache-control
+          value: no-cache, no-store, max-age=0, must-revalidate
+        - name: pragma
+          value: no-cache
+        - name: expires
+          value: "0"
+        - name: x-frame-options
+          value: DENY
+        - name: content-length
+          value: "0"
+        - name: date
+          value: Tue, 22 Dec 2026 11:09:56 GMT
+      body:
+        type: text
+        data: ""

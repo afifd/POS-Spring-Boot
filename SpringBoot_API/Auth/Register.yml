@@ -1,0 +1,106 @@
+info:
+  name: Register
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/auth/register"
+  body:
+    type: json
+    data: |-
+      {
+        "username": "afif",
+        "password": "password"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: "201"
+    request:
+      url: "{{base_url}}/auth/register"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "username": "afif",
+            "password": "password"
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-xss-protection
+          value: "0"
+        - name: cache-control
+          value: no-cache, no-store, max-age=0, must-revalidate
+        - name: pragma
+          value: no-cache
+        - name: expires
+          value: "0"
+        - name: x-frame-options
+          value: DENY
+        - name: content-type
+          value: application/json
+        - name: transfer-encoding
+          value: chunked
+        - name: date
+          value: Tue, 22 Dec 2026 11:07:11 GMT
+        - name: keep-alive
+          value: timeout=60
+        - name: connection
+          value: keep-alive
+      body:
+        type: json
+        data: |-
+          {
+            "token": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzZWxmIiwic3ViIjoiYWZpZiIsImV4cCI6MTc5Nzk0MTIzMSwiaWF0IjoxNzk3OTM3NjMxLCJzY29wZSI6IlJPTEVfVVNFUiJ9.PF6pOrwg82Dz5Ql03-rRxOv-d2I5x1IkR6WmtU15NlY"
+          }
+  - name: "409"
+    request:
+      url: "{{base_url}}/auth/register"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "username": "afif",
+            "password": "password"
+          }
+    response:
+      status: 409
+      statusText: Conflict
+      headers:
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-xss-protection
+          value: "0"
+        - name: cache-control
+          value: no-cache, no-store, max-age=0, must-revalidate
+        - name: pragma
+          value: no-cache
+        - name: expires
+          value: "0"
+        - name: x-frame-options
+          value: DENY
+        - name: content-type
+          value: application/json
+        - name: transfer-encoding
+          value: chunked
+        - name: date
+          value: Tue, 22 Dec 2026 11:10:19 GMT
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Username already exists"
+          }

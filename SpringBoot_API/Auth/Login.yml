@@ -1,0 +1,102 @@
+info:
+  name: Login
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{base_url}}/auth/login"
+  body:
+    type: json
+    data: |-
+      {
+        "username": "afif",
+        "password": "password"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: "200"
+    request:
+      url: "{{base_url}}/auth/login"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "username": "afif",
+            "password": "password"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-xss-protection
+          value: "0"
+        - name: cache-control
+          value: no-cache, no-store, max-age=0, must-revalidate
+        - name: pragma
+          value: no-cache
+        - name: expires
+          value: "0"
+        - name: x-frame-options
+          value: DENY
+        - name: content-type
+          value: application/json
+        - name: transfer-encoding
+          value: chunked
+        - name: date
+          value: Tue, 22 Dec 2026 11:10:19 GMT
+      body:
+        type: json
+        data: |-
+          {
+            "token": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzZWxmIiwic3ViIjoiYWZpZiIsImV4cCI6MTc5Nzk0MTQxOSwiaWF0IjoxNzk3OTM3ODE5LCJzY29wZSI6IlJPTEVfVVNFUiBGQUNUT1JfUEFTU1dPUkQifQ.6fA6spjYznsBE2UU-mxvHl-cH7UtS3lAB_xqpyLN9II"
+          }
+  - name: "401"
+    request:
+      url: "{{base_url}}/auth/login"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "username": "afif",
+            "password": "wrong"
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-xss-protection
+          value: "0"
+        - name: cache-control
+          value: no-cache, no-store, max-age=0, must-revalidate
+        - name: pragma
+          value: no-cache
+        - name: expires
+          value: "0"
+        - name: x-frame-options
+          value: DENY
+        - name: content-type
+          value: application/json
+        - name: transfer-encoding
+          value: chunked
+        - name: date
+          value: Tue, 22 Dec 2026 11:10:19 GMT
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Invalid credentials"
+          }

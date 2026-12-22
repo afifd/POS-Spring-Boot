@@ -1,0 +1,503 @@
+openapi: 3.0.0
+info:
+  title: openAPI
+  version: 1.0.0
+paths:
+  /api/storage:
+    post:
+      summary: Add Item
+      operationId: home_afif_ideaprojects_springboot_springboot_api_add_item_yml
+      description: ''
+      tags:
+        - ''
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      itemName:
+                        type: string
+                      count:
+                        type: integer
+              example:
+                message: Item created
+                data:
+                  id: 1
+                  itemName: test
+                  count: 1
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      itemName:
+                        type: string
+                      count:
+                        type: string
+              example:
+                message: Validation failed
+                data:
+                  itemName: itemName is required
+                  count: count must be >= 0
+      requestBody:
+        $ref: '#/components/requestBodies/add_item'
+      security:
+        - add_item: []
+      servers:
+        - url: http://localhost:8080
+    get:
+      summary: Get All Items
+      operationId: home_afif_ideaprojects_springboot_springboot_api_get_all_items_yml
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        itemName:
+                          type: string
+                        count:
+                          type: integer
+              example:
+                message: Items retrieved
+                data:
+                  - id: 1
+                    itemName: test
+                    count: 1
+        '401':
+          description: Unauthorized
+      security:
+        - get_all_items: []
+      servers:
+        - url: http://localhost:8080
+  /api/storage/1:
+    delete:
+      summary: Delete An Item By Id
+      operationId: >-
+        home_afif_ideaprojects_springboot_springboot_api_delete_an_item_by_id_yml
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: Item deleted
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: Item 999 not found
+      security:
+        - delete_an_item_by_id: []
+      servers:
+        - url: http://localhost:8080
+    patch:
+      summary: Edit An Item PATCH
+      operationId: home_afif_ideaprojects_springboot_springboot_api_edit_an_item_patch_yml
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      itemName:
+                        type: string
+                      count:
+                        type: integer
+              example:
+                message: Item patched
+                data:
+                  id: 1
+                  itemName: updated
+                  count: 25
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      count:
+                        type: string
+              example:
+                message: Validation failed
+                data:
+                  count: count must be >= 0
+      requestBody:
+        $ref: '#/components/requestBodies/edit_an_item_patch'
+      security:
+        - edit_an_item_patch: []
+      servers:
+        - url: http://localhost:8080
+    put:
+      summary: Edit An Item PUT
+      operationId: home_afif_ideaprojects_springboot_springboot_api_edit_an_item_put_yml
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      itemName:
+                        type: string
+                      count:
+                        type: integer
+              example:
+                message: Item updated
+                data:
+                  id: 1
+                  itemName: updated
+                  count: 10
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      itemName:
+                        type: string
+                      count:
+                        type: string
+              example:
+                message: Validation failed
+                data:
+                  itemName: itemName is required
+                  count: count is required
+      requestBody:
+        $ref: '#/components/requestBodies/edit_an_item_put'
+      security:
+        - edit_an_item_put: []
+      servers:
+        - url: http://localhost:8080
+    get:
+      summary: Get An Item By Id
+      operationId: home_afif_ideaprojects_springboot_springboot_api_get_an_item_by_id_yml
+      description: ''
+      tags:
+        - ''
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      itemName:
+                        type: string
+                      count:
+                        type: integer
+              example:
+                message: Item retrieved
+                data:
+                  id: 1
+                  itemName: test
+                  count: 1
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: Item 999 not found
+      security:
+        - get_an_item_by_id: []
+      servers:
+        - url: http://localhost:8080
+  /api/locked:
+    get:
+      summary: Locked
+      operationId: home_afif_ideaprojects_springboot_springboot_api_auth_locked_yml
+      description: ''
+      tags:
+        - Auth
+      responses:
+        '401':
+          description: Unauthorized
+      servers:
+        - url: http://localhost:8080
+      x-bruno-variants:
+        - summary: Unlocked
+          operationId: home_afif_ideaprojects_springboot_springboot_api_auth_unlocked_yml
+          description: ''
+          tags:
+            - Auth
+          responses:
+            '200':
+              description: OK
+              content:
+                text/plain;charset=UTF-8:
+                  example: Auth success
+          security:
+            - unlocked: []
+          servers:
+            - url: http://localhost:8080
+  /api/auth/login:
+    post:
+      summary: Login
+      operationId: home_afif_ideaprojects_springboot_springboot_api_auth_login_yml
+      description: ''
+      tags:
+        - Auth
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+              example:
+                token: >-
+                  eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzZWxmIiwic3ViIjoiYWZpZiIsImV4cCI6MTc5Nzk0MTQxOSwiaWF0IjoxNzk3OTM3ODE5LCJzY29wZSI6IlJPTEVfVVNFUiBGQUNUT1JfUEFTU1dPUkQifQ.6fA6spjYznsBE2UU-mxvHl-cH7UtS3lAB_xqpyLN9II
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: Invalid credentials
+      requestBody:
+        $ref: '#/components/requestBodies/login'
+      servers:
+        - url: http://localhost:8080
+  /api/auth/register:
+    post:
+      summary: Register
+      operationId: home_afif_ideaprojects_springboot_springboot_api_auth_register_yml
+      description: ''
+      tags:
+        - Auth
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+              example:
+                token: >-
+                  eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzZWxmIiwic3ViIjoiYWZpZiIsImV4cCI6MTc5Nzk0MTIzMSwiaWF0IjoxNzk3OTM3NjMxLCJzY29wZSI6IlJPTEVfVVNFUiJ9.PF6pOrwg82Dz5Ql03-rRxOv-d2I5x1IkR6WmtU15NlY
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: Username already exists
+      requestBody:
+        $ref: '#/components/requestBodies/register'
+      servers:
+        - url: http://localhost:8080
+servers: []
+components:
+  schemas:
+    add_item:
+      type: object
+      properties:
+        itemName:
+          type: string
+        count:
+          type: integer
+      example:
+        itemName: test
+        count: 1
+    edit_an_item_patch:
+      type: object
+      properties:
+        count:
+          type: integer
+      example:
+        count: 25
+    edit_an_item_put:
+      type: object
+      properties:
+        itemName:
+          type: string
+        count:
+          type: integer
+      example:
+        itemName: updated
+        count: 10
+    login:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      example:
+        username: afif
+        password: password
+    register:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      example:
+        username: afif
+        password: password
+  requestBodies:
+    add_item:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/add_item'
+      description: ''
+      required: true
+    edit_an_item_patch:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/edit_an_item_patch'
+      description: ''
+      required: true
+    edit_an_item_put:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/edit_an_item_put'
+      description: ''
+      required: true
+    login:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/login'
+      description: ''
+      required: true
+    register:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/register'
+      description: ''
+      required: true
+  securitySchemes:
+    add_item:
+      type: http
+      scheme: bearer
+    delete_an_item_by_id:
+      type: http
+      scheme: bearer
+    edit_an_item_patch:
+      type: http
+      scheme: bearer
+    edit_an_item_put:
+      type: http
+      scheme: bearer
+    get_all_items:
+      type: http
+      scheme: bearer
+    get_an_item_by_id:
+      type: http
+      scheme: bearer
+    unlocked:
+      type: http
+      scheme: bearer

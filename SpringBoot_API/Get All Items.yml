@@ -1,0 +1,87 @@
+info:
+  name: Get All Items
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{base_url}}/storage"
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzZWxmIiwic3ViIjoiYWZpZiIsImV4cCI6MTc5Nzk0MTQxOSwiaWF0IjoxNzk3OTM3ODE5LCJzY29wZSI6IlJPTEVfVVNFUiBGQUNUT1JfUEFTU1dPUkQifQ.6fA6spjYznsBE2UU-mxvHl-cH7UtS3lAB_xqpyLN9II
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: "200"
+    request:
+      url: "{{base_url}}/storage"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-xss-protection
+          value: "0"
+        - name: cache-control
+          value: no-cache, no-store, max-age=0, must-revalidate
+        - name: pragma
+          value: no-cache
+        - name: expires
+          value: "0"
+        - name: x-frame-options
+          value: DENY
+        - name: content-type
+          value: application/json
+        - name: transfer-encoding
+          value: chunked
+        - name: date
+          value: Tue, 22 Dec 2026 11:11:04 GMT
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Items retrieved",
+            "data": [
+              {
+                "id": 1,
+                "itemName": "test",
+                "count": 1
+              }
+            ]
+          }
+  - name: "401"
+    request:
+      url: "{{base_url}}/storage"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: www-authenticate
+          value: Bearer resource_metadata="http://localhost:8080/.well-known/oauth-protected-resource"
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-xss-protection
+          value: "0"
+        - name: cache-control
+          value: no-cache, no-store, max-age=0, must-revalidate
+        - name: pragma
+          value: no-cache
+        - name: expires
+          value: "0"
+        - name: x-frame-options
+          value: DENY
+        - name: content-length
+          value: "0"
+        - name: date
+          value: Tue, 22 Dec 2026 11:09:56 GMT
+      body:
+        type: text
+        data: ""
